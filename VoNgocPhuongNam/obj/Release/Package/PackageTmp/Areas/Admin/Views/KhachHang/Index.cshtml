@@ -1,0 +1,204 @@
+﻿@{
+    ViewBag.Title = "Quản lý khách hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<h2 class="text-center">QUẢN LÝ KHÁCH HÀNG</h2>
+
+<button class="btn btn-success mb-3" id="btnAdd">
+    <i class="fa fa-plus"></i> Thêm khách hàng
+</button>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Họ tên</th>
+            <th>Tài khoản</th>
+            <th>Mật khẩu</th>
+            <th>Email</th>
+            <th>Địa chỉ</th>
+            <th>Điện thoại</th>
+            <th>Ngày sinh</th>
+            <th class="text-center">Chức năng</th>
+        </tr>
+    </thead>
+    <tbody id="tblKH"></tbody>
+</table>
+
+<!-- ================= MODAL =================== -->
+<div class="modal fade" id="modalKH">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Thông tin khách hàng</h5>
+                <button class="close" data-bs-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+
+                <input type="hidden" id="MaKH">
+
+                <label>Họ tên</label>
+                <input class="form-control mb-2" id="HoTen" />
+
+                <label>Tài khoản</label>
+                <input class="form-control mb-2" id="TaiKhoan" />
+
+                <label>Mật khẩu</label>
+                <input class="form-control mb-2" id="MatKhau" />
+
+                <label>Email</label>
+                <input class="form-control mb-2" id="Email" />
+
+                <label>Địa chỉ</label>
+                <input class="form-control mb-2" id="DiaChi" />
+
+                <label>Điện thoại</label>
+                <input class="form-control mb-2" id="DienThoai" />
+
+                <label>Ngày sinh</label>
+                <input type="date" class="form-control mb-3" id="NgaySinh" />
+
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="btnSave">Lưu</button>
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section script {
+
+    <script>
+$(document).ready(function () {
+    loadKH();
+
+    // =============================
+    // MỞ MODAL THÊM MỚI
+    // =============================
+    $("#btnAdd").click(function () {
+        resetForm();
+        $("#btnSave").attr("mode", "add");
+        $("#modalKH").modal("show");
+    });
+});
+
+// =============================
+// LOAD DANH SÁCH KHÁCH HÀNG
+// =============================
+function loadKH() {
+    $.ajax({
+        url: '@Url.Action("DsKhachHang", "KhachHang", new { area = "Admin" })',
+        type: 'GET',
+        success: function (data) {
+            $("#tblKH").empty();
+
+            $.each(data.ds, function (i, v) {
+                var row = `
+                    <tr>
+                        <td>${v.HoTen}</td>
+                        <td>${v.TaiKhoan}</td>
+                        <td>${v.MatKhau}</td>
+                        <td>${v.Email}</td>
+                        <td>${v.DiaChi}</td>
+                        <td>${v.DienThoai}</td>
+                        <td>${v.NgaySinh}</td>
+                        <td class="text-center">
+                            <button class="btn btn-warning" onclick="editKH(${v.MaKH})">Sửa</button>
+                            <button class="btn btn-danger" onclick="deleteKH(${v.MaKH})">Xóa</button>
+                        </td>
+                    </tr>`;
+                $("#tblKH").append(row);
+            });
+        }
+    });
+}
+
+// =============================
+// EDIT
+// =============================
+function editKH(id) {
+    $.ajax({
+        url: '@Url.Action("GetById", "KhachHang", new { area = "Admin" })',
+        type: 'GET',
+        data: { id: id },
+        success: function (data) {
+            var v = data.kh;
+            $("#MaKH").val(v.MaKH);
+            $("#HoTen").val(v.HoTen);
+            $("#TaiKhoan").val(v.TaiKhoan);
+            $("#MatKhau").val(v.MatKhau);
+            $("#Email").val(v.Email);
+            $("#DiaChi").val(v.DiaChi);
+            $("#DienThoai").val(v.DienThoai);
+            $("#NgaySinh").val(v.NgaySinh);
+
+            $("#btnSave").attr("mode", "edit");
+            $("#modalKH").modal("show");
+        }
+    });
+}
+
+// =============================
+// SAVE (ADD + UPDATE)
+// =============================
+$("#btnSave").click(function () {
+    var mode = $(this).attr("mode");
+
+    var data = {
+        MaKH: $("#MaKH").val(),
+        HoTen: $("#HoTen").val(),
+        TaiKhoan: $("#TaiKhoan").val(),
+        MatKhau: $("#MatKhau").val(),
+        Email: $("#Email").val(),
+        DiaChi: $("#DiaChi").val(),
+        DienThoai: $("#DienThoai").val(),
+        NgaySinh: $("#NgaySinh").val()
+    };
+
+    var url = mode === "add"
+        ? '@Url.Action("Create", "KhachHang", new { area = "Admin" })'
+        : '@Url.Action("Update", "KhachHang", new { area = "Admin" })';
+
+    $.ajax({
+        url: url,
+        type: "POST",
+        data: data,
+        success: function (res) {
+            alert(res.msg);
+            $("#modalKH").modal("hide");
+            loadKH();
+        }
+    });
+});
+
+// =============================
+// DELETE
+// =============================
+function deleteKH(id) {
+    if (!confirm("Bạn có chắc muốn xóa?")) return;
+
+    $.ajax({
+        url: '@Url.Action("Delete", "KhachHang", new { area = "Admin" })',
+        type: "POST",
+        data: { id: id },
+        success: function (res) {
+            alert(res.msg);
+            loadKH();
+        }
+    });
+}
+
+function resetForm() {
+    $("#MaKH").val("");
+    $("#HoTen").val("");
+    $("#TaiKhoan").val("");
+    $("#MatKhau").val("");
+    $("#Email").val("");
+    $("#DiaChi").val("");
+    $("#DienThoai").val("");
+    $("#NgaySinh").val("");
+}
+
+    </script>
+}

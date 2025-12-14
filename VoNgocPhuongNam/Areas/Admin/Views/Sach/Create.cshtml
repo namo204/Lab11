@@ -1,0 +1,129 @@
+﻿@model VoNgocPhuongNam.Models.SACH
+
+@{
+    ViewBag.Title = "Create";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<!-- 🧩 Gọi CKEditor 5 + CKFinder -->
+<script src="https://cdn.ckeditor.com/ckeditor5/41.0.0/classic/ckeditor.js"></script>
+<script src="~/ckfinder/ckfinder.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        ClassicEditor.create(document.querySelector('#mota'), {
+            ckfinder: {
+                uploadUrl: '/ckfinder/core/connector/asp/connector.asp?command=QuickUpload&type=Images&responseType=json'
+            },
+            toolbar: [
+                'heading', '|',
+                'bold', 'italic', 'underline', '|',
+                'bulletedList', 'numberedList', '|',
+                'link', 'insertImage', 'insertTable', '|',
+                'undo', 'redo'
+            ],
+            image: {
+                toolbar: [
+                    'imageStyle:inline',
+                    'imageStyle:block',
+                    'imageStyle:side',
+                    '|',
+                    'toggleImageCaption',
+                    'imageTextAlternative'
+                ]
+            }
+        })
+            .then(editor => console.log('✅ CKEditor 5 + CKFinder đã khởi tạo'))
+            .catch(error => console.error('❌ Lỗi CKEditor 5:', error));
+    });
+</script>
+
+<style>
+    .ck-editor__editable_inline {
+        min-height: 250px;
+        border-radius: 6px;
+        background: #fff;
+    }
+</style>
+
+<h2 class="text-primary text-center mt-3">📚 THÊM SÁCH</h2>
+
+@using (Html.BeginForm("Create", "Sach", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="form-horizontal mt-4">
+        <hr />
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+        <!-- 🟦 Tên sách -->
+        <div class="form-group mb-3">
+            <label class="control-label col-md-2">Tên sách:</label>
+            <div class="col-md-10">
+                <input type="text" name="sTenSach" class="form-control" value="@ViewBag.TenSach" required />
+            </div>
+        </div>
+
+        <!-- 🟩 Mô tả -->
+        <div class="form-group mb-3">
+            <label class="control-label col-md-2">Mô tả:</label>
+            <div class="col-md-10">
+                <textarea name="sMoTa" id="mota" class="form-control" rows="8">@ViewBag.MoTa</textarea>
+            </div>
+        </div>
+
+        <!-- 🟧 Ảnh bìa -->
+        <div class="form-group mb-3">
+            <label class="control-label col-md-2">Ảnh bìa:</label>
+            <div class="col-md-10">
+                <input type="file" name="fFileUpload" class="form-control" />
+                <small class="text-danger">@ViewBag.ThongBao</small>
+            </div>
+        </div>
+
+        <!-- 🟨 Ngày cập nhật -->
+        <div class="form-group mb-3">
+            <label class="control-label col-md-2">Ngày cập nhật:</label>
+            <div class="col-md-10">
+                <input type="date" name="dNgayCapNhat" class="form-control" required />
+            </div>
+        </div>
+
+        <!-- 🟪 Số lượng -->
+        <div class="form-group mb-3">
+            <label class="control-label col-md-2">Số lượng:</label>
+            <div class="col-md-10">
+                <input type="number" name="iSoLuong" class="form-control" min="1" value="@ViewBag.SoLuong" required />
+            </div>
+        </div>
+
+        <!-- 🟥 Giá bán -->
+        <div class="form-group mb-3">
+            <label class="control-label col-md-2">Giá bán:</label>
+            <div class="col-md-10">
+                <input type="number" name="mGiaBan" class="form-control" min="1" value="@ViewBag.GiaBan" required />
+            </div>
+        </div>
+
+        <!-- 🟫 Chủ đề -->
+        <div class="form-group mb-3">
+            <label class="control-label col-md-2">Chủ đề:</label>
+            <div class="col-md-10">
+                @Html.DropDownList("MaCD", null, "--- Chọn chủ đề ---", new { @class = "form-control" })
+            </div>
+        </div>
+
+        <!-- 🟩 Nhà xuất bản -->
+        <div class="form-group mb-3">
+            <label class="control-label col-md-2">Nhà xuất bản:</label>
+            <div class="col-md-10">
+                @Html.DropDownList("MaNXB", null, "--- Chọn nhà xuất bản ---", new { @class = "form-control" })
+            </div>
+        </div>
+
+        <!-- ✅ Nút thêm -->
+        <div class="form-group text-center mt-4">
+            <input type="submit" value="📘 Thêm mới" class="btn btn-primary px-4" />
+            @Html.ActionLink("⬅️ Về trang quản lý sách", "Index", null, new { @class = "btn btn-outline-secondary ms-3 px-3" })
+        </div>
+    </div>
+}

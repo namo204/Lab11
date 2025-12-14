@@ -1,0 +1,26 @@
+﻿@model IEnumerable<VoNgocPhuongNam.Models.SACH>
+
+<h2 class="text-center">SÁCH BÁN NHIỀU</h2>
+<hr />
+<div class="row">
+    @foreach (var sach in Model)
+    {
+        <div class="col-lg-4 col-md-4">
+            <div class="media-object-default">
+                <div class="media">
+                    <div class="media-left">
+                        <a href="@Url.Action("ChiTietSach","Sach", new { id = sach.MaSach })">
+                            <img class="media-object imgsachbannhieu"
+                                 src="~/Images/@sach.AnhBia"
+                                 alt="@sach.TenSach" />
+                        </a>
+                    </div>
+                    <div class="media-body">
+                        <h4 class="media-heading">@sach.TenSach</h4>
+                        <p>@sach.MoTa</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

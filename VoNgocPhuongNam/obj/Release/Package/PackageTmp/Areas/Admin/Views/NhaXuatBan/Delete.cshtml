@@ -1,0 +1,19 @@
+﻿@model VoNgocPhuongNam.Models.NHAXUATBAN
+@{
+    ViewBag.Title = "Xóa NXB";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<h2 class="text-danger text-center mt-3">⚠️ XÁC NHẬN XÓA NHÀ XUẤT BẢN</h2>
+
+<h4 class="text-center">Bạn có chắc muốn xóa <strong>@Model.TenNXB</strong>?</h4>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+
+    <div class="text-center mt-4">
+        <input type="submit" value="🗑 Xóa" class="btn btn-danger px-4" />
+        @Html.ActionLink("⬅️ Hủy", "Index", null, new { @class = "btn btn-outline-secondary ms-3 px-4" })
+    </div>
+}

@@ -1,0 +1,156 @@
+﻿@{
+    ViewBag.Title = "Nhà Xuất Bản";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<h3 class="mt-3">NHÀ XUẤT BẢN</h3>
+
+<button class="btn btn-success mb-3" id="btnAdd">
+    <i class="fa fa-plus"></i> Thêm NXB
+</button>
+
+<table class="table table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>Mã</th>
+            <th>Tên NXB</th>
+            <th>Địa chỉ</th>
+            <th style="width:180px;">Chức năng</th>
+        </tr>
+    </thead>
+    <tbody id="tblNXB"></tbody>
+</table>
+
+<!-- MODAL CHI TIẾT -->
+<div class="modal fade" id="modalDetail">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-info">
+                <h5>Thông tin NXB</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p><b>Mã:</b> <span id="dMa"></span></p>
+                <p><b>Tên:</b> <span id="dTen"></span></p>
+                <p><b>Địa chỉ:</b> <span id="dDiaChi"></span></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL THÊM -->
+<div class="modal fade" id="modalAdd">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success"><h5>Thêm NXB</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <label>Tên</label>
+                <input id="addTen" class="form-control" />
+
+                <label>Địa chỉ</label>
+                <input id="addDiaChi" class="form-control" />
+            </div>
+            <div class="modal-footer"><button class="btn btn-success" id="btnSaveAdd">Thêm</button></div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL SỬA -->
+<div class="modal fade" id="modalEdit">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning"><h5>Sửa NXB</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <input type="hidden" id="editMa" />
+
+                <label>Tên</label>
+                <input id="editTen" class="form-control" />
+
+                <label>Địa chỉ</label>
+                <input id="editDiaChi" class="form-control" />
+            </div>
+            <div class="modal-footer"><button class="btn btn-warning" id="btnSaveEdit">Cập nhật</button></div>
+        </div>
+    </div>
+</div>
+
+@section script{
+    <script>
+function loadNXB(){
+    $.get("/Admin/NhaXuatBan/DsNXB", function(res){
+        $("#tblNXB").empty();
+        $.each(res.ds, function(i,v){
+            let tr = `
+                <tr>
+                    <td>${v.MaNXB}</td>
+                    <td>${v.TenNXB}</td>
+                    <td>${v.DiaChi}</td>
+                    <td>
+                        <button class="btn btn-info btnView" data-id="${v.MaNXB}"><i class="fa fa-info-circle"></i></button>
+                        <button class="btn btn-warning btnEdit" data-id="${v.MaNXB}"><i class="fa fa-pencil"></i></button>
+                        <button class="btn btn-danger btnDelete" data-id="${v.MaNXB}"><i class="fa fa-trash"></i></button>
+                    </td>
+</tr>`;
+            $("#tblNXB").append(tr);
+        });
+    });
+}
+loadNXB();
+
+// Xem chi tiết
+$(document).on("click",".btnView",function(){
+    let id=$(this).data("id");
+    $.get("/Admin/NhaXuatBan/GetById/"+id,res=>{
+        $("#dMa").text(res.nxb.MaNXB);
+        $("#dTen").text(res.nxb.TenNXB);
+        $("#dDiaChi").text(res.nxb.DiaChi);
+        $("#modalDetail").modal("show");
+    });
+});
+
+// Thêm
+$("#btnAdd").click(()=>$("#modalAdd").modal("show"));
+$("#btnSaveAdd").click(function(){
+    $.post("/Admin/NhaXuatBan/Create",
+        { ten: $("#addTen").val(), diachi: $("#addDiaChi").val() },
+        res=>{
+            alert(res.msg);
+            $("#modalAdd").modal("hide");
+            loadNXB();
+        });
+});
+
+// Sửa
+$(document).on("click",".btnEdit",function(){
+    let id=$(this).data("id");
+    $.get("/Admin/NhaXuatBan/GetById/"+id,res=>{
+        $("#editMa").val(res.nxb.MaNXB);
+        $("#editTen").val(res.nxb.TenNXB);
+        $("#editDiaChi").val(res.nxb.DiaChi);
+        $("#modalEdit").modal("show");
+    });
+});
+$("#btnSaveEdit").click(function(){
+    $.post("/Admin/NhaXuatBan/Update",
+       {
+           id: $("#editMa").val(),
+           ten: $("#editTen").val(),
+           diachi: $("#editDiaChi").val()
+       },
+       res=>{
+           alert(res.msg);
+           $("#modalEdit").modal("hide");
+           loadNXB();
+       });
+});
+
+// Xóa
+$(document).on("click",".btnDelete",function(){
+    if(!confirm("Bạn có chắc muốn xóa?")) return;
+    $.post("/Admin/NhaXuatBan/Delete",{id:$(this).data("id")},res=>{
+        alert(res.msg);
+        loadNXB();
+    });
+});
+    </script>
+}

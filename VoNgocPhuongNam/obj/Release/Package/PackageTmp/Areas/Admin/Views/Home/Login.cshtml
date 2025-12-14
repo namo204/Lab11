@@ -1,0 +1,124 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>Login</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #74ebd5 0%, #ACB6E5 100%);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        .login-box {
+            background: #fff;
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0px 8px 18px rgba(0,0,0,0.2);
+            width: 350px;
+            text-align: center;
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        h4 {
+            margin-bottom: 25px;
+            font-size: 22px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            margin: 10px 0 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            outline: none;
+            margin-bottom: 15px;
+            transition: border 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            border: 1px solid #6c63ff;
+        }
+
+        .btnLogin {
+            background: #6c63ff;
+            border: none;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            padding: 10px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+
+        .btnLogin:hover {
+            background: #5a52d4;
+        }
+
+        .rLink {
+            font-size: 13px;
+            color: #6c63ff;
+            text-decoration: none;
+            float: right;
+        }
+
+        .rLink:hover {
+            text-decoration: underline;
+        }
+
+        .error {
+            font-style: italic;
+            color: red;
+            margin: 5px 0 15px;
+        }
+
+        @@keyframes fadeIn {
+            from {opacity: 0; transform: translateY(-20px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+    </style>
+</head>
+<body>
+    <form action="@Url.Action("Login", "Home", new { area = "Admin" })" method="post" class="login-box">
+        @Html.AntiForgeryToken()
+
+        <h4>LOGIN ADMIN</h4>
+
+        <label>Username</label>
+        <input type="text" name="UserName" placeholder="Type your username" required />
+
+        <label>Password <a href="#" class="rLink">Forgot?</a></label>
+        <input type="password" name="Password" placeholder="Type your password" required />
+
+        <p class="error">@ViewBag.ThongBao</p>
+
+        <label style="display:flex;align-items:center;gap:5px;">
+            <input type="checkbox" /> Keep me logged in
+        </label>
+
+        <input type="submit" class="btnLogin" value="Login" />
+    </form>
+</body>
+</html>

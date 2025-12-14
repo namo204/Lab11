@@ -1,0 +1,132 @@
+﻿@{
+    ViewBag.Title = "Quản lý Đơn hàng";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<h3 class="mt-3">QUẢN LÝ ĐƠN HÀNG</h3>
+
+<table class="table table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>Mã ĐH</th>
+            <th>Khách hàng</th>
+            <th>Ngày đặt</th>
+            <th>Ngày giao</th>
+            <th>Trạng thái</th>
+            <th style="width:180px;">Chức năng</th>
+        </tr>
+    </thead>
+    <tbody id="tblDsDonHang"></tbody>
+</table>
+
+<!-- ============================
+       MODAL CHI TIẾT ĐƠN HÀNG
+============================= -->
+<div class="modal fade" id="modalDetail">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">Chi tiết đơn hàng</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-bordered">
+                    <thead class="table-secondary">
+                        <tr>
+                            <th>Tên sách</th>
+                            <th>Số lượng</th>
+                            <th>Đơn giá</th>
+                            <th>Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tblChiTiet"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section script{
+    <script>
+        // ================================
+        // LOAD DANH SÁCH ĐƠN HÀNG
+        // ================================
+        function loadDsDonHang() {
+            $.get("/Admin/DonHang/DsDonHang", function (res) {
+
+                $("#tblDsDonHang").empty();
+
+                if (res.code === 200) {
+                    $.each(res.ds, function (i, d) {
+
+                        let trangThai =
+                            d.TinhTrangGiaoHang == 0 ? "Chờ xử lý" :
+                                d.TinhTrangGiaoHang == 1 ? "Đang giao" :
+                                    "Hoàn tất";
+
+                        let tr = `
+                            <tr>
+                                <td>${d.MaDonHang}</td>
+                                <td>${d.TenKH}</td>
+                                <td>${d.NgayDat}</td>
+                                <td>${d.NgayGiao}</td>
+                                <td>${trangThai}</td>
+                                <td>
+                                    <button class="btn btn-info btnView" data-id="${d.MaDonHang}">
+                                        <i class="fa fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-danger btnDelete" data-id="${d.MaDonHang}">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>`;
+                        $("#tblDsDonHang").append(tr);
+                    });
+                }
+            });
+        }
+
+        loadDsDonHang();
+
+        // ================================
+        // XEM CHI TIẾT
+        // ================================
+        $(document).on("click", ".btnView", function () {
+            var id = $(this).data("id");
+
+            $.get("/Admin/DonHang/ChiTiet/" + id, function (res) {
+
+                $("#tblChiTiet").empty();
+
+                if (res.code === 200) {
+                    $.each(res.ct, function (i, v) {
+                        let tr = `
+                            <tr>
+                                <td>${v.TenSach}</td>
+                                <td>${v.SoLuong}</td>
+                                <td>${v.DonGia}</td>
+                                <td>${v.ThanhTien}</td>
+                            </tr>`;
+                        $("#tblChiTiet").append(tr);
+                    });
+
+                    $("#modalDetail").modal("show");
+                }
+            });
+        });
+
+        // ================================
+        // XÓA ĐƠN HÀNG
+        // ================================
+        $(document).on("click", ".btnDelete", function () {
+
+            var id = $(this).data("id");
+            if (!confirm("Bạn chắc chắn muốn xóa đơn hàng này?")) return;
+
+            $.post("/Admin/DonHang/Delete", { id: id }, function (res) {
+                alert(res.msg);
+                loadDsDonHang();
+            });
+        });
+    </script>
+}

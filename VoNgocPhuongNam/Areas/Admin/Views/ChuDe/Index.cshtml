@@ -1,0 +1,205 @@
+﻿@{
+    ViewBag.Title = "Quản lý Chủ đề";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<h3 class="mt-3">QUẢN LÝ CHỦ ĐỀ</h3>
+
+<button class="btn btn-success mb-3" id="btnAdd">
+    <i class="fa fa-plus"></i> Thêm Chủ Đề
+</button>
+
+<table class="table table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>Mã CD</th>
+            <th>Tên Chủ Đề</th>
+            <th style="width:180px;">Chức năng</th>
+        </tr>
+    </thead>
+    <tbody id="tblDsChuDe"></tbody>
+</table>
+
+<!-- ============================
+       MODAL XEM CHI TIẾT
+============================ -->
+<div class="modal fade" id="modalDetail">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title">Thông tin Chủ Đề</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p><b>Mã CD: </b><span id="dMaCD"></span></p>
+                <p><b>Tên chủ đề: </b><span id="dTenCD"></span></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================
+       MODAL THÊM MỚI
+============================ -->
+<div class="modal fade" id="modalAdd">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">Thêm Chủ Đề</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <label>Tên chủ đề</label>
+                <input type="text" id="addTenCD" class="form-control" />
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-success" id="btnSaveAdd">Thêm</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================
+       MODAL SỬA
+============================ -->
+<div class="modal fade" id="modalEdit">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title">Cập nhật Chủ Đề</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="editMaCD" />
+                <label>Tên chủ đề</label>
+                <input id="editTenCD" class="form-control" />
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-warning" id="btnSaveEdit">Cập nhật</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section script{
+    <script>
+
+        // ================================
+        // LOAD DANH SÁCH
+        // ================================
+        function loadDsChuDe() {
+            $.ajax({
+                url: "/Admin/ChuDe/DsChuDe",
+                type: "GET",
+                success: function (res) {
+
+                    $("#tblDsChuDe").empty();
+
+                    $.each(res.dsCD, function (i, v) {
+                        let tr =
+                            `<tr>
+                                <td>${v.MaCD}</td>
+                                <td>${v.TenCD}</td>
+                                <td>
+                                    <button class="btn btn-info btnView" data-id="${v.MaCD}">
+                                        <i class="fa fa-info-circle"></i>
+                                    </button>
+                                    <button class="btn btn-warning btnEdit" data-id="${v.MaCD}">
+                                        <i class="fa fa-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-danger btnDelete" data-id="${v.MaCD}">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>`;
+                        $("#tblDsChuDe").append(tr);
+                    });
+                }
+            });
+        }
+
+        loadDsChuDe();
+
+
+        // ================================
+        // XEM CHI TIẾT
+        // ================================
+        $(document).on("click", ".btnView", function () {
+            var id = $(this).data("id");
+
+            $.get("/Admin/ChuDe/GetById/" + id, function (res) {
+                $("#dMaCD").text(res.cd.MaCD);
+                $("#dTenCD").text(res.cd.TenCD);
+
+                $("#modalDetail").modal("show");
+            });
+        });
+
+
+        // ================================
+        // MỞ MODAL THÊM
+        // ================================
+        $("#btnAdd").click(function () {
+            $("#addTenCD").val("");
+            $("#modalAdd").modal("show");
+        });
+
+        // Lưu thêm
+        $("#btnSaveAdd").click(function () {
+            var ten = $("#addTenCD").val();
+
+            $.post("/Admin/ChuDe/Create", { tenChuDe: ten }, function (res) {
+                alert(res.msg);
+                $("#modalAdd").modal("hide");
+                loadDsChuDe();
+            });
+        });
+
+
+        // ================================
+        // MỞ MODAL SỬA
+        // ================================
+        $(document).on("click", ".btnEdit", function () {
+            var id = $(this).data("id");
+
+            $.get("/Admin/ChuDe/GetById/" + id, function (res) {
+                $("#editMaCD").val(res.cd.MaCD);
+                $("#editTenCD").val(res.cd.TenCD);
+
+                $("#modalEdit").modal("show");
+            });
+        });
+
+        // Lưu sửa
+        $("#btnSaveEdit").click(function () {
+
+            $.post("/Admin/ChuDe/Update",
+                {
+                    id: $("#editMaCD").val(),
+                    tenChuDe: $("#editTenCD").val()
+                },
+                function (res) {
+                    alert(res.msg);
+                    $("#modalEdit").modal("hide");
+                    loadDsChuDe();
+                }
+            );
+        });
+
+
+        // ================================
+        // XÓA
+        // ================================
+        $(document).on("click", ".btnDelete", function () {
+            var id = $(this).data("id");
+            if (!confirm("Bạn chắc chắn muốn xóa?")) return;
+
+            $.post("/Admin/ChuDe/Delete", { id: id }, function (res) {
+                alert(res.msg);
+                loadDsChuDe();
+            });
+        });
+
+    </script>
+}

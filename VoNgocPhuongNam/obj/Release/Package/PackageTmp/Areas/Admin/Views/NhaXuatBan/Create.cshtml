@@ -1,0 +1,40 @@
+﻿@model VoNgocPhuongNam.Models.NHAXUATBAN
+@{
+    ViewBag.Title = "Thêm Nhà xuất bản";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<h2 class="text-primary text-center mt-3">➕ THÊM NHÀ XUẤT BẢN</h2>
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    <div class="form-horizontal mt-4">
+
+        <div class="form-group mb-3">
+            <label class="control-label col-md-2">Tên NXB:</label>
+            <div class="col-md-10">
+                <input type="text" name="TenNXB" class="form-control" required />
+            </div>
+        </div>
+
+        <div class="form-group mb-3">
+            <label class="control-label col-md-2">Địa chỉ:</label>
+            <div class="col-md-10">
+                <input type="text" name="DiaChi" class="form-control" />
+            </div>
+        </div>
+
+        <div class="form-group mb-3">
+            <label class="control-label col-md-2">Điện thoại:</label>
+            <div class="col-md-10">
+                <input type="text" name="DienThoai" class="form-control" />
+            </div>
+        </div>
+
+        <div class="form-group text-center mt-3">
+            <input type="submit" value="📘 Lưu" class="btn btn-primary px-4" />
+            @Html.ActionLink("⬅️ Về danh sách", "Index", null, new { @class = "btn btn-outline-secondary ms-3" })
+        </div>
+    </div>
+}

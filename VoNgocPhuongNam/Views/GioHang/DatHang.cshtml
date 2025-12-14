@@ -1,0 +1,106 @@
+﻿@using VoNgocPhuongNam.Models
+@model List<VoNgocPhuongNam.Models.GioHang>
+
+@{
+    ViewBag.Title = "ĐƠN ĐẶT HÀNG";
+    Layout = "~/Views/Shared/_LayoutUser.cshtml";
+}
+
+
+<div class="container mx-auto" style="max-width:850px;">
+    <h2 class="text-2xl font-bold text-center my-6 text-gray-800">THÔNG TIN ĐƠN HÀNG</h2>
+
+    @using (Html.BeginForm("DatHang", "GioHang", FormMethod.Post))
+    {
+        <!-- Thông tin đơn hàng -->
+        <div class=" mx-auto px-4" style="max-width:850px;">
+            <table class="table-auto border-collapse border border-gray-300 shadow-md text-center">
+                <thead class="bg-gray-200 text-gray-700 uppercase text-sm">
+                    <tr>
+                        <th class="border border-gray-300 px-4 py-2">Mã Sách</th>
+                        <th class="border border-gray-300 px-4 py-2">Tên Sách</th>
+                        <th class="border border-gray-300 px-4 py-2">Ảnh Bìa</th>
+                        <th class="border border-gray-300 px-4 py-2">Số Lượng</th>
+                        <th class="border border-gray-300 px-4 py-2">Đơn Giá</th>
+                        <th class="border border-gray-300 px-4 py-2">Thành Tiền</th>
+                    </tr>
+                </thead>
+                <tbody class="text-gray-700">
+                    @foreach (var item in Model)
+                    {
+                        <tr class="hover:bg-gray-100">
+                            <td class="border border-gray-300 px-4 py-2">@item.iMaSach</td>
+                            <td class="border border-gray-300 px-4 py-2">@item.sTenSach</td>
+                            <td class="border border-gray-300 px-4 py-2">
+                                <img src="~/Images/@item.sAnhBia" class="w-20 h-auto mx-auto rounded shadow-sm">
+                            </td>
+                            <td class="border border-gray-300 px-4 py-2">@item.iSoLuong</td>
+                            <td class="border border-gray-300 px-4 py-2">@string.Format("{0:#,##0,0}", @item.dDonGia) VNĐ</td>
+                            <td class="border border-gray-300 px-4 py-2">@string.Format("{0:#,##0,0}", @item.dThanhTien) VNĐ</td>
+                            <input type="hidden" name="CartItems[@Model.IndexOf(item)].iMaSach" value="@item.iMaSach" />
+                            <input type="hidden" name="CartItems[@Model.IndexOf(item)].iSoLuong" value="@item.iSoLuong" />
+                            <input type="hidden" name="CartItems[@Model.IndexOf(item)].dDonGia" value="@item.dDonGia" />
+                        </tr>
+                    }
+                    <tr class="font-bold text-red-600">
+                        <td colspan="3" class="text-right px-4 py-2">Số lượng sách:</td>
+                        <td colspan="3" class="text-center px-4 py-2">@string.Format("{0:#,##0}", @ViewBag.TongSoLuong)</td>
+                    </tr>
+                    <tr class="font-bold text-red-600">
+                        <td colspan="3" class="text-right px-4 py-2">Tổng tiền:</td>
+                        <td colspan="3" class="text-center px-4 py-2">@string.Format("{0:#,##0,0}", @ViewBag.TongTien) VNĐ</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Thông tin đặt hàng -->
+        <h2 class="text-2xl font-bold text-center my-6 text-gray-800">THÔNG TIN ĐẶT HÀNG</h2>
+        KHACHHANG kh = (KHACHHANG)Session["TaiKhoan"];
+        <div>
+            <table class="w-full max-w-lg mx-auto">
+                @Html.ValidationSummary(true, "", new { @class = "text-red-500 mb-4" })
+                <tr class="border-b border-gray-300 py-2">
+                    <td class="py-2 text-gray-700 font-semibold">Họ tên khách hàng:</td>
+                    <td class="py-2 font-bold text-gray-800">@kh.HoTen</td>
+                </tr>
+                <tr class="border-b border-gray-300 py-2">
+                    <td class="py-2 text-gray-700 font-semibold">Địa chỉ:</td>
+                    <td class="py-2 font-bold text-gray-800">@kh.DiaChi</td>
+                </tr>
+                <tr class="border-b border-gray-300 py-2">
+                    <td class="py-2 text-gray-700 font-semibold">Điện thoại:</td>
+                    <td class="py-2 font-bold text-gray-800">@kh.DienThoai</td>
+                </tr>
+                <tr class="border-b border-gray-300 py-2">
+                    <td class="py-2 text-gray-700 font-semibold">Ngày đặt:</td>
+                    <td class="py-2 font-bold text-gray-800">@DateTime.Now.ToShortDateString()</td>
+                </tr>
+                <tr class="border-b border-gray-300 py-2">
+                    <td class="py-2 text-gray-700 font-semibold">Ngày giao:</td>
+                    <td class="py-2">
+                        <input type="date" name="NgayGiao"
+                               class="border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500 w-full" />
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Hình thức thanh toán -->
+        <h2 class="text-center text-lg font-semibold my-4">HÌNH THỨC THANH TOÁN</h2>
+        <table align="center">
+            <tr style="height:40px;">
+                <td style="font-weight:bold"><input type="radio" checked value="nhanhang" name="thanhtoan" /></td>
+                <td>Thanh toán khi nhận hàng</td>
+            </tr>
+            <tr style="height:40px;">
+                <td style="font-weight:bold"><input type="radio" value="vivnpay" name="thanhtoan" /></td>
+                <td>Thanh toán qua ví VNPay</td>
+            </tr>
+        </table>
+        <div class="text-center mt-4">
+            <input type="submit" value="ĐẶT HÀNG"
+                   class="bg-green-500 text-white px-6 py-2 rounded hover:bg-green-600 cursor-pointer transition" />
+        </div>
+    }
+</div>

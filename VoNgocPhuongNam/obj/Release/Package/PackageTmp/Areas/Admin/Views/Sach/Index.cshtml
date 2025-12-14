@@ -1,0 +1,371 @@
+﻿@{
+    ViewBag.Title = "Quản lý Sách";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<h3 class="mt-3">QUẢN LÝ SÁCH</h3>
+
+<button class="btn btn-success mb-3" id="btnAdd">
+    <i class="fa fa-plus"></i> Thêm Sách
+</button>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>Ảnh bìa</th>
+            <th>Tên sách</th>
+            <th>Mô tả</th>
+            <th>Giá bán</th>
+            <th>Số lượng</th>
+            <th>Ngày cập nhật</th>
+            <th>Chủ đề</th>
+            <th>NXB</th>
+            <th style="width:150px">Chức năng</th>
+        </tr>
+    </thead>
+    <tbody id="tblSach"></tbody>
+</table>
+
+<!-- ========================================================= -->
+<!-- ========== MODAL CHI TIẾT ========== -->
+<!-- ========================================================= -->
+
+<div class="modal fade" id="modalDetail">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Thông tin sách</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body row">
+                <div class="col-md-4 text-center">
+                    <img id="dAnh" src="" class="img-fluid rounded" style="max-height:260px;" />
+                </div>
+
+                <div class="col-md-8">
+                    <p><b>Mã sách:</b> <span id="dMa"></span></p>
+                    <p><b>Tên sách:</b> <span id="dTen"></span></p>
+                    <p><b>Mô tả:</b> <span id="dMoTa"></span></p>
+                    <p><b>Giá bán:</b> <span id="dGia"></span></p>
+                    <p><b>Số lượng:</b> <span id="dSoLuong"></span></p>
+                    <p><b>Ngày cập nhật:</b> <span id="dNgay"></span></p>
+                    <p><b>Chủ đề:</b> <span id="dCD"></span></p>
+                    <p><b>NXB:</b> <span id="dNXB"></span></p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- ========== MODAL THÊM ========== -->
+<!-- ========================================================= -->
+
+<div class="modal fade" id="modalAdd">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">Thêm Sách</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body row">
+
+                <div class="col-md-6">
+                    <label>Tên sách</label>
+                    <input id="addTen" class="form-control" />
+
+                    <label class="mt-2">Mô tả</label>
+                    <textarea id="addMoTa" class="form-control"></textarea>
+
+                    <label class="mt-2">Giá bán</label>
+                    <input id="addGia" type="number" class="form-control" />
+
+                    <label class="mt-2">Số lượng</label>
+                    <input id="addSoLuong" type="number" class="form-control" />
+
+                    <label class="mt-2">Chủ đề</label>
+                    <select id="addCD" class="form-control"></select>
+
+                    <label class="mt-2">NXB</label>
+                    <select id="addNXB" class="form-control"></select>
+                </div>
+
+                <div class="col-md-6">
+                    <label>Ảnh bìa</label>
+                    <input type="file" id="addAnh" class="form-control" />
+                    <img id="previewAdd" class="img-fluid mt-3" style="max-height:250px;" />
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-success" id="btnSaveAdd">Lưu</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- ========== MODAL SỬA ========== -->
+<!-- ========================================================= -->
+
+<div class="modal fade" id="modalEdit">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title">Cập nhật Sách</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body row">
+
+                <input type="hidden" id="editMa" />
+
+                <div class="col-md-6">
+                    <label>Tên sách</label>
+                    <input id="editTen" class="form-control" />
+
+                    <label class="mt-2">Mô tả</label>
+                    <textarea id="editMoTa" class="form-control"></textarea>
+
+                    <label class="mt-2">Giá bán</label>
+                    <input id="editGia" type="number" class="form-control" />
+
+                    <label class="mt-2">Số lượng</label>
+                    <input id="editSoLuong" type="number" class="form-control" />
+
+                    <label class="mt-2">Chủ đề</label>
+                    <select id="editCD" class="form-control"></select>
+
+                    <label class="mt-2">NXB</label>
+                    <select id="editNXB" class="form-control"></select>
+                </div>
+
+                <div class="col-md-6">
+                    <label>Ảnh bìa</label>
+                    <input type="file" id="editAnh" class="form-control" />
+                    <img id="previewEdit" class="img-fluid mt-3" style="max-height:250px;" />
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-warning" id="btnSaveEdit">Cập nhật</button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- ========== JAVASCRIPT AJAX ========== -->
+<!-- ========================================================= -->
+
+@section script{
+    <script>
+
+// =============================
+// Load Dropdown CD + NXB
+// =============================
+function loadDropdown() {
+    $.get("/Admin/Sach/LoadDropdown", function (res) {
+        $("#addCD, #editCD").empty();
+        $("#addNXB, #editNXB").empty();
+
+        $.each(res.cd, (i, v) => {
+            $("#addCD").append(`<option value="${v.MaCD}">${v.Ten}</option>`);
+            $("#editCD").append(`<option value="${v.MaCD}">${v.Ten}</option>`);
+        });
+
+        $.each(res.nxb, (i, v) => {
+            $("#addNXB").append(`<option value="${v.MaNXB}">${v.Ten}</option>`);
+            $("#editNXB").append(`<option value="${v.MaNXB}">${v.Ten}</option>`);
+        });
+    });
+}
+
+loadDropdown();
+
+
+// =============================
+// Load danh sách sách
+// =============================
+function loadSach() {
+    $.get("/Admin/Sach/DsSach", function (res) {
+        $("#tblSach").empty();
+
+        $.each(res.ds, function (i, v) {
+            let row = `
+                <tr>
+                    <td><img src="/Images/${v.AnhBia}" style="width:60px"></td>
+                    <td>${v.TenSach}</td>
+                    <td>${v.MoTa?.substring(0, 80) ?? ""}...</td>
+                    <td>${v.GiaBan.toLocaleString()}</td>
+                    <td>${v.SoLuongBan}</td>
+                    <td>${v.NgayCapNhat}</td>
+                    <td>${v.TenCD}</td>
+                    <td>${v.TenNXB}</td>
+                    <td>
+                        <button class="btn btn-info btnDetail" data-id="${v.MaSach}"><i class="fa fa-info-circle"></i></button>
+                        <button class="btn btn-warning btnEdit" data-id="${v.MaSach}"><i class="fa fa-pencil"></i></button>
+                        <button class="btn btn-danger btnDelete" data-id="${v.MaSach}"><i class="fa fa-trash"></i></button>
+                    </td>
+                </tr>`;
+            $("#tblSach").append(row);
+        });
+    });
+}
+loadSach();
+
+
+// =============================
+// Xem chi tiết
+// =============================
+$(document).on("click", ".btnDetail", function () {
+    let id = $(this).data("id");
+
+    $.get("/Admin/Sach/GetById/" + id, res => {
+        $("#dMa").text(res.sach.MaSach);
+        $("#dTen").text(res.sach.TenSach);
+        $("#dMoTa").text(res.sach.MoTa);
+        $("#dGia").text(res.sach.GiaBan.toLocaleString());
+        $("#dSoLuong").text(res.sach.SoLuongBan);
+        $("#dNgay").text(res.sach.NgayCapNhat);
+        $("#dCD").text(res.sach.MaCD);
+        $("#dNXB").text(res.sach.MaNXB);
+        $("#dAnh").attr("src", "/Images/" + res.sach.AnhBia);
+
+        $("#modalDetail").modal("show");
+    });
+});
+
+
+// =============================
+// Mở modal thêm
+// =============================
+$("#btnAdd").click(() => {
+    $("#addTen").val("");
+    $("#addMoTa").val("");
+    $("#addGia").val("");
+    $("#addSoLuong").val("");
+    $("#addAnh").val("");
+    $("#previewAdd").attr("src", "");
+
+    $("#modalAdd").modal("show");
+});
+
+// Xem ảnh trước khi upload
+$("#addAnh").change(function () {
+    let reader = new FileReader();
+    reader.onload = e => $("#previewAdd").attr("src", e.target.result);
+    reader.readAsDataURL(this.files[0]);
+});
+
+// Lưu thêm
+$("#btnSaveAdd").click(function () {
+    let form = new FormData();
+    form.append("tenSach", $("#addTen").val());
+    form.append("moTa", $("#addMoTa").val());
+    form.append("giaBan", $("#addGia").val());
+    form.append("soLuong", $("#addSoLuong").val());
+    form.append("maCD", $("#addCD").val());
+    form.append("maNXB", $("#addNXB").val());
+    form.append("anhBia", $("#addAnh")[0].files[0]);
+
+    $.ajax({
+        url: "/Admin/Sach/Create",
+        type: "POST",
+        data: form,
+        processData: false,
+        contentType: false,
+        success: res => {
+            alert(res.msg);
+            $("#modalAdd").modal("hide");
+            loadSach();
+        }
+    });
+});
+
+
+// =============================
+// Mở modal sửa
+// =============================
+$(document).on("click", ".btnEdit", function () {
+    let id = $(this).data("id");
+
+    $.get("/Admin/Sach/GetById/" + id, res => {
+        let s = res.sach;
+
+        $("#editMa").val(s.MaSach);
+        $("#editTen").val(s.TenSach);
+        $("#editMoTa").val(s.MoTa);
+        $("#editGia").val(s.GiaBan);
+        $("#editSoLuong").val(s.SoLuongBan);
+
+        $("#editCD").val(s.MaCD);
+        $("#editNXB").val(s.MaNXB);
+
+        $("#previewEdit").attr("src", "/Images/" + s.AnhBia);
+
+        $("#modalEdit").modal("show");
+    });
+});
+
+// Xem ảnh mới khi update
+$("#editAnh").change(function () {
+    let reader = new FileReader();
+    reader.onload = e => $("#previewEdit").attr("src", e.target.result);
+    reader.readAsDataURL(this.files[0]);
+});
+
+// Lưu sửa
+$("#btnSaveEdit").click(function () {
+
+    let form = new FormData();
+    form.append("maSach", $("#editMa").val());
+    form.append("tenSach", $("#editTen").val());
+    form.append("moTa", $("#editMoTa").val());
+    form.append("giaBan", $("#editGia").val());
+    form.append("soLuong", $("#editSoLuong").val());
+    form.append("maCD", $("#editCD").val());
+    form.append("maNXB", $("#editNXB").val());
+    form.append("anhBia", $("#editAnh")[0].files[0]);
+
+    $.ajax({
+        url: "/Admin/Sach/Update",
+        type: "POST",
+        data: form,
+        processData: false,
+        contentType: false,
+        success: res => {
+            alert(res.msg);
+            $("#modalEdit").modal("hide");
+            loadSach();
+        }
+    });
+});
+
+
+// =============================
+// XÓA SÁCH
+// =============================
+$(document).on("click", ".btnDelete", function () {
+    if (!confirm("Bạn có chắc muốn xóa sách này?")) return;
+
+    let id = $(this).data("id");
+
+    $.post("/Admin/Sach/Delete", { id: id }, function (res) {
+        alert(res.msg);
+        loadSach();
+    });
+});
+
+    </script>
+}
